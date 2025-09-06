@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "305621335227",
+    "project_id": "instamed-f253a",
+    "storage_bucket": "instamed-f253a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:305621335227:android:94d6a9135f8e3af2637d9e",
+        "android_client_info": {
+          "package_name": "com.instamed.med"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkJL0xJMHG1RONy23famyS2Ct6d3kNXQE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
