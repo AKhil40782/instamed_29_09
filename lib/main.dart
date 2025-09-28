@@ -5,9 +5,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/monitor_pulse_screen.dart';
 import 'providers/user_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 // Firebase options for web
 const firebaseWebOptions = FirebaseOptions(
@@ -66,6 +68,9 @@ class _MyAppState extends State<MyApp> {
         options: kIsWeb ? firebaseWebOptions : null,
       );
       await _notificationService.initialize();
+      if (!kIsWeb) {
+        await Permission.location.request();
+      }
       setState(() {
         _isFirebaseInitialized = true;
       });
@@ -75,21 +80,13 @@ class _MyAppState extends State<MyApp> {
         _firebaseError = 'Failed to initialize Firebase: $e';
       });
     }
-
-    if (!kIsWeb) {
-      await Permission.location.request();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     if (!_isFirebaseInitialized && _firebaseError == null) {
       return const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        ),
+        home: SplashScreen(),
       );
     }
 
@@ -117,10 +114,105 @@ class _MyAppState extends State<MyApp> {
           return MaterialApp(
             title: 'InstaMed',
             theme: themeProvider.themeData,
-            home: const LoginScreen(),
+            initialRoute: '/login',
+            routes: {
+              '/login': (context) => const LoginScreen(),
+              '/monitor_pulse': (context) => const MonitorPulseScreen(),
+            },
+            home: const MainScreen(), // Use custom navigation
             debugShowCheckedModeBanner: false,
           );
         },
+      ),
+    );
+  }
+}
+
+// Splash Screen
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key});
+
+  Future<String> _loadLogo() async {
+    return await rootBundle.loadString('assets/images/logo.txt');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FutureBuilder<String>(
+        future: _loadLogo(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/logo.png',
+                  width: 150,
+                  height: 150,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'InstaMed',
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// Main Screen with Bottom Navigation
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  _MainScreenState createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _selectedIndex = 0;
+  static const List<Widget> _widgetOptions = <Widget>[
+    LoginScreen(),
+    MonitorPulseScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: _widgetOptions.elementAt(_selectedIndex),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.login),
+            label: 'Login',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.monitor_heart),
+            label: 'Pulse Monitor',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.blue,
+        onTap: _onItemTapped,
       ),
     );
   }
